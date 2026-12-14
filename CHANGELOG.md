@@ -4,6 +4,17 @@ Què ha canviat a cada versió del web, de la més nova a la més antiga. El fun
 `README.md` i `ARCHITECTURE.md`; aquí només hi ha la història. El número de versió és `VERSIO` a
 `js/nucli/models.js` i surt al peu de les pàgines.
 
+## Versió 118 (14/12/2026)
+
+- Fitxa nova «Variacions, permutacions i combinacions» (`variacions-combinacions`, T4 «Funcions útils per a la PAU»,
+  després de «Nombres combinatoris»; fx-82SP CW i fx-570/991SP CW): un mateix consell de $8$ alumnes amb tres apartats.
+  a) president, secretari i tresorer → $V(8,3)$ amb CATALOG > Probabilidad > Permutación(P) (336); b) $8$ alumnes en
+  fila → $8!$ amb Factorial(!) (40320); c) comissió de $3$ → $C(8,3)$ amb Combinación(C) (56). Avisa que la «P» de la
+  calculadora són les variacions i que les permutacions són el factorial. Sense «Ara tu» ni zona d'error.
+- `models/fx-82sp-cw/calcul.js` entén `nPr` (`\mathrm{P}`) i el factorial `!` (tipus A, abans de la potència).
+- VERIFICAR.md: fila 36 de la fx-82SP CW.
+- Les altres tres calculadores (X II i MS) encara no tenen aquesta fitxa.
+
 ## Versió 117 (5/11/2026)
 
 - T7 amb els canvis de David: fora la fitxa «La calculadora en radians» (a l'ESO no es toca la configuració); l'arbre

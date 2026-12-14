@@ -6,7 +6,7 @@
    càlcul que té entrada i resultat i comprova que coincideixen:
      · llegeix el TeX de l'entrada (el subconjunt que escriu el
        simulador: fraccions, arrels, potències, sen/cos/tan, log, ln,
-       logaritme en base a, π, Ans, PreAns, nCr, f( ) i g( ), la r de radians…);
+       logaritme en base a, π, Ans, PreAns, nCr, nPr, x!, f( ) i g( ), la r de radians…);
      · CALC (fx-570/991SP X II): una pantalla «x=valor» (també a parcials)
        dona el valor de x amb què es calculen les expressions següents;
      · fa servir la unitat dels angles de la barra (D o R), el valor
@@ -29,7 +29,7 @@
 
 const ORDRES = [   // ordre → testimoni (les més llargues primer)
   ['\\mathrm{Arcsen}', 'asen'], ['\\mathrm{Arccos}', 'acos'], ['\\mathrm{Arctan}', 'atan'],   // SHIFT sen/cos/tan (VERIFICAR.md, fila 27)
-  ['\\mathrm{sen}', 'sen'], ['\\mathrm{PreAns}', 'PreAns'], ['\\mathrm{Ans}', 'Ans'], ['\\mathrm{C}', 'C'], ['\\mathrm{r}', 'r'],
+  ['\\mathrm{sen}', 'sen'], ['\\mathrm{PreAns}', 'PreAns'], ['\\mathrm{Ans}', 'Ans'], ['\\mathrm{C}', 'C'], ['\\mathrm{P}', 'P'], ['\\mathrm{r}', 'r'],
   ['\\displaystyle', null], ['\\frac', 'frac'], ['\\dfrac', 'frac'], ['\\sqrt', 'sqrt'], ['\\log_', 'logb'],
   ['\\left', null], ['\\right', null], ['\\times', '*'], ['\\div', '/'], ['\\cdot', '*'],
   ['\\cos', 'cos'], ['\\tan', 'tan'], ['\\log', 'log'], ['\\ln', 'ln'], ['\\pi', 'pi'],
@@ -50,7 +50,7 @@ function testimonis(tex) {
     }
     const n = /^\d+(\.\d+)?|^\.\d+/.exec(tex.slice(i));
     if (n) { t.push(Number(n[0])); i += n[0].length; continue; }
-    if ('+-*/()[]{}^_=xefg'.includes(c)) { t.push(c); i++; continue; }
+    if ('+-*/()[]{}^_=xefg!'.includes(c)) { t.push(c); i++; continue; }
     throw new Error(`caràcter inesperat «${c}» a «${tex}»`);
   }
   return t;
@@ -121,8 +121,15 @@ function avalua(tex, ctx) {
       default: throw new Error(`testimoni inesperat «${v}» a «${tex}»`);
     }
   }
+  function factorial(n) {   // n!: només per a enters ≥ 0 (la calculadora dona error amb la resta)
+    if (!Number.isInteger(n) || n < 0) throw new Error(`factorial de «${n}» a «${tex}»`);
+    let f = 1;
+    for (let j = 2; j <= n; j++) f *= j;
+    return f;
+  }
   function potencia() {
     let b = primari();
+    while (mira() === '!') { pren('!'); b = factorial(b); }   // x! és de tipus A: abans de la potència
     while (mira() === '^') {
       pren('^');
       if (t[k] === '{' && t[k + 1] === 'r' && t[k + 2] === '}') {   // la r de radians (CATALOG > Ang/Coord/Sexag)
@@ -144,13 +151,13 @@ function avalua(tex, ctx) {
     while (COMENCA(mira())) v *= potencia();
     return v;
   }
-  function combinatori() {   // nCr: 6C4
+  function combinatori() {   // nCr: 6C4; nPr: 8P3 (variacions)
     let v = sensesigne();
-    while (mira() === 'C') {
-      pren('C');
+    while (mira() === 'C' || mira() === 'P') {
+      const quina = pren();
       const r = sensesigne();
       let c = 1;
-      for (let j = 1; j <= r; j++) c = c * (v - r + j) / j;
+      for (let j = 1; j <= r; j++) c = quina === 'C' ? c * (v - r + j) / j : c * (v - r + j);
       v = c;
     }
     return v;

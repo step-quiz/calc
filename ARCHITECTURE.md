@@ -292,6 +292,10 @@ which, like «Correcció d'errors d'escriptura» (`eso-inici`) and «Interpretar
 stages (David): three small bubbles side by side on both home pages. Their texts must satisfy both stages' rules (e.g.
 «E Mat/S Mat» and «resultats exactes»).
 
+**Variations, permutations, combinations.** `variacions-combinacions` (block `pau`, CW and fx-570/991SP CW only): one statement with
+three parts (V(8,3), 8!, C(8,3)); on the CW the CATALOG > Probabilidad «Permutación(P)» is nPr = *variations* and the permutations of n elements are
+the «Factorial(!)». The CW `calcul.js` parses `\\mathrm{P}` and `!` (postfix, before the power). The other models do not have the fitxa yet.
+
 **Degrees to radians.** `graus-radians` (Batxillerat T3, replaced `grau-puntual`): 60° → π/3 with the conversion
 factor written as a fraction, `60×π/180` (fx-82MS: `60×π÷180`, decimal), then an error zone with the factor upside down
 (`60×180/π`, ≈ 3437.746771) explained as units that do not cancel, and the closing step «Recorda: …» (David). «Ara tu»:

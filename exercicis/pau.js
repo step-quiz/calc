@@ -29,6 +29,11 @@ Models.afegeixExercicis(
   enunciat: 'Una variable $X$ segueix una binomial amb $n=6$ i $p=\\frac{1}{3}$.\nCalcula $P(X=4)=\\binom{6}{4}\\left(\\frac{1}{3}\\right)^{4}\\left(\\frac{2}{3}\\right)^{2}$.',
 },
 {
+  id: 'variacions-combinacions', bloc: 'pau',
+  titol: 'Variacions, permutacions i combinacions',
+  enunciat: 'El consell d\'alumnes d\'un institut té $8$ membres.\n[a]a) De quantes maneres es poden escollir un president, un secretari i un tresorer?\n[/a] [b]b) De quantes maneres es poden asseure els $8$ membres en una fila de cadires?\n[/b] [c]c) De quantes maneres es pot formar una comissió de $3$ membres, sense càrrecs?[/c]',
+},
+{
   id: 'verificar', bloc: 'pau',
   titol: 'Comprova una igualtat',
   enunciat: 'Comprova que es compleix aquesta igualtat: $\\dfrac{1}{\\sqrt{2}}=\\dfrac{\\sqrt{2}}{2}$.',

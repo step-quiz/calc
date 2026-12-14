@@ -219,6 +219,12 @@ visits — one per browser session —, bubbles up/down), `tria.js`
 - **v115**: David's T5 (`cb4-24-q8`, `cb4-25-q17` → biblioteca, figure removed; `ll4a-8-56`); T6 «Prova-ho tu»; T7 rewritten with `/home/claude/eines/t7.py`.
 - **v116**: David's T6 (5 fitxes, via t56.py); T7 refined (t7.py).
 - **v117**: David's T7 (t7.py): `eso-posa-graus` deleted (ESO never teaches settings; references removed), new editor artifact.
+- **v118**: new fitxa `variacions-combinacions` (T4, block `pau`, right after `combinatoria`; **fx-82SP CW and fx-570/991SP CW only**,
+  file `models/fx-82sp-cw/fitxes/pau.js`; David's choices: one fitxa with three parts a/b/c, no «Ara tu», no error zone). Statement: a student
+  council of 8 → V(8,3)=336 (CATALOG > Probabilidad > Permutación(P)), 8!=40320 (Factorial(!)), C(8,3)=56 (Combinación(C)). The text warns that the
+  calculator's «P» is the variations and that permutations are n!. CW `calcul.js` now parses `\\mathrm{P}` (nPr) and `!`. Pending (not requested yet):
+  X II (SHIFT × = nPr, SHIFT ÷ = nCr, FACT = SHIFT ° ′ ″: the X II simulator would need `!`/P) and fx-82MS (`ncr`, SHIFT `ncr` = nPr, SHIFT `inv` = x!)
+  versions. VERIFICAR.md row 36.
 - Handoff for a cold-start AI: `HANDOFF-REDACCIO.md`; generators in `proves/redaccio/`; static editor copy `proves/editor-textos/editor-publicat.html`.
 - **Editor de textos** (artifact, not served): https://claude.ai/artifact/MDke3r88osr3RPgPQhaRP6 (slug
   `a3be977f-abbb-4b6d-8c37-aefbec42f469`, owner David; v117, account davidarso1; the old editor GMvQzEgtdG3NSTdgX8QcrX lives in another account, unreachable). One self-contained page built by
@@ -301,7 +307,7 @@ visits — one per browser session —, bubbles up/down), `tria.js`
 ## 8. Versioning & delivery protocol
 
 - Any served `.js`/`.css` change → bump `VERSIO` (`js/nucli/models.js`), every `?v=` in `index.html`/`fitxa.html`, and
-  the «Versió N» footer of `index.html` (test enforces). Current: **117**.
+  the «Versió N» footer of `index.html` (test enforces). Current: **118**.
 - Delivery = a ZIP with the files changed since the version David already has, repo-root paths, excluding `_uploads/`:
   commit the version locally, then `git diff --name-only --diff-filter=AMR HEAD~1 HEAD | zip -@ calc-versio-NN.zip`
   (use `HEAD~2` etc. if several local commits make up one delivery). The repo usually arrives as a ZIP without `.git`:
