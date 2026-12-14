@@ -4,6 +4,18 @@ Què ha canviat a cada versió del web, de la més nova a la més antiga. El fun
 `README.md` i `ARCHITECTURE.md`; aquí només hi ha la història. El número de versió és `VERSIO` a
 `js/nucli/models.js` i surt al peu de les pàgines.
 
+## Versió 119 (14/12/2026)
+
+- **Cercador** a la capçalera de la portada (`js/nucli/cercador.js`): escrivint una o dues paraules, suggereix les fitxes de la
+  calculadora triada (de les dues etapes, amb «Batxillerat · T2 · bloc»). Cerca als títols, als títols de bloc, als grups, als
+  enunciats i als textos dels passos (els menús de la calculadora també: «Probabilidad», «Factorial»…), amb més pes als títols.
+  Tolera errades: accents, b/v, h muda, c/qu/k, ce/ci/z, lletres dobles, una lletra de més, de menys o canviada, dues de girades
+  (distància de Damerau sobre la forma plegada); cerca mentre s'escriu (principi de paraula); paraules en castellà amb un
+  diccionari petit (porcentaje, raíz, media, tangente…) i expressions («regla de tres», «tant per cent»). «Potser volies dir: …» quan
+  la paraula té errada. Teclat: ↓ ↑ Intro Esc. Hover amb vora negra gruixuda i fons gris clar, com la resta.
+- `proves/comprova.js`: cercar el títol de cada fitxa (de les 5 calculadores) la troba entre les 3 primeres; 18 errades típiques
+  de la fx-82SP CW; una paraula sense sentit no troba res.
+
 ## Versió 118 (14/12/2026)
 
 - Fitxa nova «Variacions, permutacions i combinacions» (`variacions-combinacions`, T4 «Funcions útils per a la PAU»,

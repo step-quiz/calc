@@ -67,8 +67,9 @@ function comprovaTeX(tex, on, opcions = {}) {
 /* ── El nucli i el catàleg ─────────────────────────────────────────── */
 
 executa('js/nucli/models.js');
+executa('js/nucli/cercador.js');
 executa('models/cataleg.js');
-const {Models} = context;
+const {Models, Cercador} = context;
 ok(Models.ids.length > 0, 'models/cataleg.js', 'el catàleg és buit');
 ok(Models.fitxersExercicis[0] === 'blocs.js', 'models/cataleg.js', 'el primer fitxer d\'exercicis ha de ser blocs.js');
 for (const f of Models.fitxersExercicis) {
@@ -128,6 +129,30 @@ for (const id of Models.ids) {
   let M;
   try { M = Models.tanca(id); comprovacions++; } catch (e) { error(on, e.message); continue; }
   models.push(M);
+
+  /* El cercador de la portada: cercar el títol de cada fitxa la troba entre les tres primeres, i unes errades típiques
+     (accents, lletres canviades o girades, castellà) troben la fitxa que toca */
+  {
+    const index = Cercador.crea(M.dades.FITXES, M.dades.BLOCS);
+    for (const f of M.dades.FITXES) {
+      const r = Cercador.cerca(index, f.titol).resultats;
+      ok(r.slice(0, 3).some(x => x.fitxa.id === f.id), `${on} · cercador`, `cercant el títol «${f.titol}» (fitxa ${f.id}) no surt entre les tres primeres`);
+    }
+    if (id === 'fx-82sp-cw') {
+      const CASOS = [['fracio', 'frac-plantilla'], ['frcaió', 'frac-plantilla'], ['fraccions', 'frac-plantilla'], ['porcentaje', 'cb2-26-q4'],
+        ['percentatje', 'cb2-26-q4'], ['raiz', 'arrel-n'], ['arrels', 'arrel-n'], ['variaciones', 'variacions-combinacions'],
+        ['factorial', 'variacions-combinacions'], ['combinasions', 'variacions-combinacions'], ['logaritmo', 'logaritmes'],
+        ['bolzano', 'taula-bolzano'], ['bolsano', 'taula-bolzano'], ['arodonir', 'eso-arrodonir'], ['radianes', 'graus-radians'],
+        ['pitgoras', 'll4a-4-34'], ['regla de tres', 'cb2-26-q5'], ['notacio cientifica', 'eso-notacio-cientifica']];
+      for (const [q, esperada] of CASOS) {
+        const r = Cercador.cerca(index, q).resultats;
+        ok(r.slice(0, 5).some(x => x.fitxa.id === esperada), `${on} · cercador`, `cercant «${q}» no surt «${esperada}» entre les cinc primeres (surt: ${r.slice(0, 5).map(x => x.fitxa.id).join(', ') || 'res'})`);
+      }
+      ok(Cercador.cerca(index, 'xqzwv').resultats.length === 0, `${on} · cercador`, 'una paraula sense sentit no ha de trobar res');
+      ok(Cercador.cerca(index, '   ').resultats.length === 0, `${on} · cercador`, 'una cerca buida no ha de trobar res');
+      ok(Cercador.cerca(index, 'fracio').enten.includes('fraccio') || Cercador.cerca(index, 'fracio').enten.includes('fracció'), `${on} · cercador`, '«fracio» ha de dir «fracció» al «Volies dir»');
+    }
+  }
 
   // Opcional: pantalla.ajusta(element), si hi és, és una funció (el nucli la crida després de dibuixar la pantalla)
   ok(M.pantalla.ajusta === undefined || typeof M.pantalla.ajusta === 'function', on, 'pantalla.ajusta ha de ser una funció');

@@ -82,8 +82,29 @@ function dibuixa(M, models) {
   addEventListener('pageshow', posaMarques);   // en tornar enrere des d'una fitxa (la pàgina pot venir de la memòria cau)
   limitaLlistes(contenidor);
 
+  montaCercador(M);
+
   const versio = document.querySelector('.peu .versio');
   if (versio) versio.textContent = 'Versió ' + Models.VERSIO;
+}
+
+/** El cercador de la capçalera: busca entre TOTES les fitxes de la calculadora (les dues etapes) i diu on és cada una («Batxillerat · T4 · bloc»). */
+function montaCercador(M) {
+  const host = document.getElementById('cercador');
+  if (!host || !arrel.Cercador) return;
+  const {FITXES, BLOCS} = M.dades;
+  const etapaDeBloc = b => Models.etapaDe(b.etapes);
+  const numeroBloc = b => {   // «T4»: el lloc del bloc entre els grans de la seva etapa (els petits no en tenen)
+    if (b.petit) return '';
+    const e = etapaDeBloc(b);
+    return 'T' + (BLOCS.filter(x => !x.petit && x.etapes.includes(e)).indexOf(b) + 1) + ' · ';
+  };
+  Cercador.munta(host, Cercador.crea(FITXES, BLOCS), {
+    etapa: Models.etapaActual(),
+    enllac: (f, b) => Models.adreca({model: M.id, etapa: b ? etapaDeBloc(b) : undefined, fitxa: f.id}),
+    ruta: (f, b) => (b ? Models.etapa(etapaDeBloc(b)).nom + ' · ' + numeroBloc(b) + b.titol : ''),
+    ajuda: 'fracció percentatge arrel mitjana'.split(' '),
+  });
 }
 
 /** Al costat de cada fitxa, si l'alumne l'ha vista (un tic, ✓) o l'ha feta (dos tics, ✓✓, en verd clar): Preferencies, «calc-progres». */

@@ -225,6 +225,15 @@ visits — one per browser session —, bubbles up/down), `tria.js`
   calculator's «P» is the variations and that permutations are n!. CW `calcul.js` now parses `\\mathrm{P}` (nPr) and `!`. Pending (not requested yet):
   X II (SHIFT × = nPr, SHIFT ÷ = nCr, FACT = SHIFT ° ′ ″: the X II simulator would need `!`/P) and fx-82MS (`ncr`, SHIFT `ncr` = nPr, SHIFT `inv` = x!)
   versions. VERIFICAR.md row 36.
+- **v119**: **search box** in the home header (`js/nucli/cercador.js`, `Cercador`; wired in `portada.js` `montaCercador`; styles `.cercador`,
+  `.cerca-*` in `css/estil.css`; container `#cercador` in `index.html`). Searches ALL fitxes of the chosen calculator (both stages) and shows
+  «<stage> · T<n> · <block>». Index = normalised words of title (weight 4), block title (2), `grup` (2), statement (2) and step texts (1.2,
+  `{{menu}}` labels kept, `[[keys]]` dropped, `\frac`/`\sqrt`/`\binom`/`\log`… mapped to words); inverted index word → fitxes; idf. Matching per
+  typed word against every indexed word: exact 1, phonetically folded equal .97 (`plega`: v=b, silent h, c/qu=k, ce/ci=s, z=s, double letters,
+  g+e/i=j), prefix .8–.95, Damerau distance on folded forms (≤1 up to 5 letters, ≤2 from 6) .5–.65, fuzzy prefix; fuzzy hits count `q²·.9` so they
+  never beat a sure hit. Spanish/colloquial words → `ALIES` (a «written=word» string, because the core test forbids quoted key names such as
+  `arrel` or `graus`), phrases → `FRASES`. «Potser volies dir» only when the typed word has no exact/prefix match. Tests in `proves/comprova.js`
+  (title self-retrieval for every fitxa of every model + 18 typo cases on the CW). Not on the fitxa page (David asked for the top bar; ask before adding).
 - Handoff for a cold-start AI: `HANDOFF-REDACCIO.md`; generators in `proves/redaccio/`; static editor copy `proves/editor-textos/editor-publicat.html`.
 - **Editor de textos** (artifact, not served): https://claude.ai/artifact/MDke3r88osr3RPgPQhaRP6 (slug
   `a3be977f-abbb-4b6d-8c37-aefbec42f469`, owner David; v117, account davidarso1; the old editor GMvQzEgtdG3NSTdgX8QcrX lives in another account, unreachable). One self-contained page built by
@@ -307,7 +316,7 @@ visits — one per browser session —, bubbles up/down), `tria.js`
 ## 8. Versioning & delivery protocol
 
 - Any served `.js`/`.css` change → bump `VERSIO` (`js/nucli/models.js`), every `?v=` in `index.html`/`fitxa.html`, and
-  the «Versió N» footer of `index.html` (test enforces). Current: **118**.
+  the «Versió N» footer of `index.html` (test enforces). Current: **119**.
 - Delivery = a ZIP with the files changed since the version David already has, repo-root paths, excluding `_uploads/`:
   commit the version locally, then `git diff --name-only --diff-filter=AMR HEAD~1 HEAD | zip -@ calc-versio-NN.zip`
   (use `HEAD~2` etc. if several local commits make up one delivery). The repo usually arrives as a ZIP without `.git`:
