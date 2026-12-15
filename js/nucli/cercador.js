@@ -32,7 +32,9 @@
    El mòdul no fa servir ni el DOM ni Models, ni coneix cap tecla ni cap
    calculadora: munta(host, index, opcions) dibuixa la caixa i els
    resultats, i les adreces i les etiquetes les dona qui el crida.
-   Exporta «Cercador»: crea, cerca, munta, normalitza, plega.
+   Els resultats es mostren AGRUPATS per etapa (ESO, Batxillerat): primer, destacada, la que l'alumne té oberta;
+   després l'altra (agrupa). Dins de cada grup, per rellevància.
+   Exporta «Cercador»: crea, cerca, agrupa, munta, normalitza, plega.
    ═══════════════════════════════════════════════════════════════════ */
 (function (arrel) {
 'use strict';
@@ -174,7 +176,7 @@ function qualitat(q, qp, w, wp) {
   if (!k) return 0;
   const kLlarga = qp.length >= 8 ? 2 : 1;   // dues errades en el principi d'una paraula, només si l'escrita és llarga
   const d = distancia(qp, wp, k);
-  if (d <= k && (d <= 1 || qp.length >= 6)) return 0.65 - 0.15 * (d - 1);
+  if (d <= k && (d <= 1 || Math.max(qp.length, wp.length) >= 7)) return 0.65 - 0.15 * (d - 1);   // dues errades: només si una de les dues paraules té 7 lletres o més
   if (wp.length > qp.length && qp.length >= 4) {   // la paraula escrita pot ser un principi mal escrit
     const dp = distancia(qp, wp.slice(0, qp.length), kLlarga);
     if (dp <= kLlarga) return 0.55 - 0.1 * (dp - 1);
@@ -191,10 +193,10 @@ const MINIM = 0.45;
  * Cerca. Torna {resultats: [{fitxa, bloc, punts}], enten: [paraula…]}.
  *   enten = les paraules de l'índex que s'han cregut en lloc de les escrites, quan no hi ha coincidència exacta
  *           ni d'un principi (el «Volies dir…» de la caixa).
- *   opcions.etapa: l'etapa que l'alumne té oberta (les fitxes seves passen un 15 % davant); opcions.max: quantes en torna (8).
+ *   opcions.max: quantes en torna (30; la caixa en ensenya menys per grup: agrupa).
  */
 function cerca(index, text, opcions = {}) {
-  const max = opcions.max || 8;
+  const max = opcions.max || 30;
   let escrites = paraules(FRASES.reduce((t, [re, per]) => t.replace(re, per), normalitza(text)));
   const sensePrescindibles = escrites.filter(p => !PARAULES_BUIDES.has(p));
   if (sensePrescindibles.length) escrites = sensePrescindibles;
@@ -207,23 +209,27 @@ function cerca(index, text, opcions = {}) {
     const variants = [escrita];
     const alies = ALIES[escrita] && ALIES[escrita] !== escrita ? ALIES[escrita].split(' ') : [];
     variants.push(...alies);
-    const millor = new Map();   // doc → millor puntuació d'aquesta paraula
-    let formaDubtosa = null, puntsDubtosa = 0, segura = false;   // la paraula de l'índex més probable si només hi ha coincidències dubtoses
+    const segures = new Map(), aproximades = new Map();   // doc → millor puntuació d'aquesta paraula (coincidència segura / aproximada)
+    let formaDubtosa = null, puntsDubtosa = 0, seguraEscrita = false;   // la paraula de l'índex més probable si només hi ha coincidències dubtoses
     variants.forEach((v, iv) => {
       const vp = plega(v);
       for (const [w, e] of index.vocab) {
         const q = qualitat(v, vp, w, e.plegada);
         if (q < MINIM) continue;
         const idf = Math.log(1 + index.n / e.fitxes.size);
+        const dins = q >= 0.8 ? segures : aproximades;
         for (const [doc, pes] of e.fitxes) {
           const s = pes * valor(q) * idf;
-          if (s > (millor.get(doc) || 0)) millor.set(doc, s);
+          if (s > (dins.get(doc) || 0)) dins.set(doc, s);
         }
         if (iv) continue;   // el «Volies dir» només parla del que l'alumne ha escrit
-        if (q >= 0.8) segura = true;
+        if (q >= 0.8) seguraEscrita = true;
         else { const m = q + 0.001 * e.fitxes.size; if (m > puntsDubtosa) { puntsDubtosa = m; formaDubtosa = e.forma; } }   // la més semblant; a igualtat, la més usada
       }
     });
+    // Si la paraula (o el seu àlies) surt tal qual a alguna fitxa, les coincidències aproximades són soroll: només compten si no n'hi ha cap de segura
+    const millor = segures.size ? segures : aproximades;
+    const segura = seguraEscrita;
     for (const [doc, s] of millor) { total[doc] += s; trobades[doc]++; }
     if (segura) continue;   // l'alumne ha escrit una paraula que hi és (o el principi d'una): res a corregir
     if (alies.length) { const e = index.vocab.get(alies[0]); if (e) enten.push(e.forma); }   // castellà → la paraula de les fitxes
@@ -233,12 +239,29 @@ function cerca(index, text, opcions = {}) {
   const resultats = [];
   index.docs.forEach((d, i) => {
     if (!trobades[i]) return;
-    const etapaMeva = opcions.etapa && d.bloc && d.bloc.etapes && d.bloc.etapes.includes(opcions.etapa);
-    resultats.push({fitxa: d.fitxa, bloc: d.bloc, trobades: trobades[i], punts: total[i] * (etapaMeva ? 1.15 : 1)});
+    resultats.push({fitxa: d.fitxa, bloc: d.bloc, trobades: trobades[i], punts: total[i]});
   });
   // Primer les que tenen totes les paraules escrites (o, si cap les té totes, el màxim trobat)
   resultats.sort((a, b) => (b.trobades - a.trobades) || (b.punts - a.punts));
   return {resultats: resultats.slice(0, max), enten: [...new Set(enten)], totes: tots === escrites.length};
+}
+
+/* ── Agrupar per etapa ────────────────────────────────────────────── */
+
+const MAX_ACTUAL = 6, MAX_ALTRA = 4;   // quants resultats ensenya cada grup (l'etapa de l'alumne, més)
+
+/**
+ * Reparteix els resultats (ja ordenats per rellevància) en grups per etapa.
+ *   opcions: {grups: [{id, nom}] (en l'ordre en què es volen: l'etapa de l'alumne, la primera), actual: id de l'etapa de l'alumne,
+ *             etapaDe(bloc) → id de l'etapa on s'obre la fitxa}
+ * Torna [{id, nom, actual, items, mes}]; mes = quants resultats no caben. Els grups buits no hi surten.
+ */
+function agrupa(resultats, {grups, actual, etapaDe}) {
+  return grups.map(g => {
+    const tots = resultats.filter(r => (r.bloc ? etapaDe(r.bloc) : null) === g.id);
+    const limit = g.id === actual ? MAX_ACTUAL : MAX_ALTRA;
+    return {id: g.id, nom: g.nom, actual: g.id === actual, items: tots.slice(0, limit), mes: Math.max(0, tots.length - limit)};
+  }).filter(g => g.items.length);
 }
 
 /* ── La caixa de la capçalera ─────────────────────────────────────── */
@@ -247,7 +270,8 @@ const escapa = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 
 /**
  * Dibuixa el cercador dins `host` (un element buit de la capçalera).
- *   opcions: {etapa, enllac(fitxa, bloc) → href, ruta(fitxa, bloc) → text sota el títol, ajuda: [exemples]}
+ *   opcions: {grups: [{id, nom}] (l'etapa de l'alumne, la primera), actual, etapaDe(bloc) → id d'etapa, enllac(fitxa, bloc) → href,
+ *             ruta(fitxa, bloc) → text sota el títol (sense l'etapa: ja la diu el grup), ajuda: [exemples]}
  * Teclat: ↓ ↑ trien, Intro obre, Esc tanca. Fora de la caixa, es tanca.
  */
 function munta(host, index, opcions) {
@@ -273,22 +297,26 @@ function munta(host, index, opcions) {
   function dibuixa() {
     const text = camp.value.trim();
     if (!text) { tanca(); return; }
-    const {resultats, enten} = cerca(index, text, {etapa: opcions.etapa});
-    let html = '';
-    if (!resultats.length) {
+    const {resultats, enten} = cerca(index, text);
+    const grups = agrupa(resultats, opcions);
+    let html = '', n = 0;
+    if (!grups.length) {
       html = '<p class="cerca-res-buit">No he trobat cap activitat. Prova amb una altra paraula'
         + (opcions.ajuda && opcions.ajuda.length ? ' (per exemple: ' + opcions.ajuda.map(escapa).join(', ') + ')' : '') + '.</p>';
     } else {
       if (enten.length) html += `<p class="cerca-enten">Potser volies dir: <strong>${enten.map(escapa).join(', ')}</strong></p>`;
-      html += '<ul class="cerca-llista" role="listbox">' + resultats.map((r, i) =>
-        `<li role="presentation"><a class="cerca-fitxa" role="option" id="cerca-op-${i}" style="--cat:${escapa(r.bloc ? r.bloc.color : '#64748b')}" href="${escapa(opcions.enllac(r.fitxa, r.bloc))}">`
-        + `<span class="cerca-titol">${escapa(r.fitxa.titol)}</span>`
-        + `<span class="cerca-ruta">${escapa(opcions.ruta(r.fitxa, r.bloc))}</span></a></li>`).join('') + '</ul>';
+      html += grups.map(g => `<section class="cerca-grup ${g.actual ? 'actual' : 'altra'}" aria-label="${escapa(g.nom)}">`
+        + `<h3 class="cerca-grup-titol">${escapa(g.nom)}${g.actual ? '<span class="cerca-etapa-teva">la teva etapa</span>' : ''}</h3>`
+        + '<ul class="cerca-llista" role="listbox">' + g.items.map(r =>
+          `<li role="presentation"><a class="cerca-fitxa" role="option" id="cerca-op-${n++}" style="--cat:${escapa(r.bloc ? r.bloc.color : '#64748b')}" href="${escapa(opcions.enllac(r.fitxa, r.bloc))}">`
+          + `<span class="cerca-titol">${escapa(r.fitxa.titol)}</span>`
+          + `<span class="cerca-ruta">${escapa(opcions.ruta(r.fitxa, r.bloc))}</span></a></li>`).join('') + '</ul>'
+        + (g.mes ? `<p class="cerca-mes">+ ${g.mes} més: afegeix una paraula per afinar</p>` : '') + '</section>').join('');
     }
     panell.innerHTML = html;
     panell.hidden = false;
     camp.setAttribute('aria-expanded', 'true');
-    marca(resultats.length ? 0 : -1);
+    marca(n ? 0 : -1);
   }
 
   camp.addEventListener('input', dibuixa);
@@ -307,6 +335,6 @@ function munta(host, index, opcions) {
   host.addEventListener('focusout', () => setTimeout(() => { if (!host.contains(document.activeElement)) tanca(); }, 0));
 }
 
-arrel.Cercador = Object.freeze({crea, cerca, munta, normalitza, plega, distancia});
+arrel.Cercador = Object.freeze({crea, cerca, agrupa, munta, normalitza, plega, distancia});
 
 })(globalThis);

@@ -148,6 +148,15 @@ for (const id of Models.ids) {
         const r = Cercador.cerca(index, q).resultats;
         ok(r.slice(0, 5).some(x => x.fitxa.id === esperada), `${on} · cercador`, `cercant «${q}» no surt «${esperada}» entre les cinc primeres (surt: ${r.slice(0, 5).map(x => x.fitxa.id).join(', ') || 'res'})`);
       }
+      // Agrupats per etapa: primer l'etapa de l'alumne, i els grups de l'altra després; cada fitxa al grup de la seva etapa
+      for (const actual of ['eso', 'batx']) {
+        const grups = ['eso', 'batx'].sort((x, y) => (y === actual) - (x === actual)).map(i => ({id: i, nom: i}));
+        const etapaDe = b => (b.etapes.includes(actual) ? actual : b.etapes[0]);
+        const g = Cercador.agrupa(Cercador.cerca(index, 'percentatge').resultats.concat(Cercador.cerca(index, 'fracció').resultats), {grups, actual, etapaDe});
+        ok(g.length > 0 && g[0].id === actual && g[0].actual, `${on} · cercador`, `amb l'etapa «${actual}» oberta, el primer grup ha de ser el d'aquesta etapa`);
+        ok(g.every((x, i) => (i === 0) === x.actual), `${on} · cercador`, 'només el primer grup és el destacat (actual)');
+        ok(g.every(x => x.items.every(r => etapaDe(r.bloc) === x.id)), `${on} · cercador`, 'una fitxa ha d\'estar al grup de la seva etapa');
+      }
       ok(Cercador.cerca(index, 'xqzwv').resultats.length === 0, `${on} · cercador`, 'una paraula sense sentit no ha de trobar res');
       ok(Cercador.cerca(index, '   ').resultats.length === 0, `${on} · cercador`, 'una cerca buida no ha de trobar res');
       ok(Cercador.cerca(index, 'fracio').enten.includes('fraccio') || Cercador.cerca(index, 'fracio').enten.includes('fracció'), `${on} · cercador`, '«fracio» ha de dir «fracció» al «Volies dir»');

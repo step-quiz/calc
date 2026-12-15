@@ -4,6 +4,15 @@ Què ha canviat a cada versió del web, de la més nova a la més antiga. El fun
 `README.md` i `ARCHITECTURE.md`; aquí només hi ha la història. El número de versió és `VERSIO` a
 `js/nucli/models.js` i surt al peu de les pàgines.
 
+## Versió 120 (14/12/2026)
+
+- Cercador: els resultats s'**agrupen per etapa** (ESO, Batxillerat). Primer, i destacat (capçalera fosca «la teva etapa», fons tintat,
+  títols més grans), el grup de l'etapa que l'alumne té oberta (fins a 6 resultats); després l'altre, més discret (fins a 4); si en queden,
+  «+ n més: afegeix una paraula per afinar». Dins de cada grup, per rellevància. Les rutes ja no diuen l'etapa («T2 · bloc»).
+  `Cercador.agrupa` és a part del DOM i té proves a `proves/comprova.js`. Ja no hi ha el +15 % a l'etapa pròpia (el grup ho fa).
+- Cercador, menys soroll: si la paraula escrita (o el seu àlies) surt tal qual a alguna fitxa, les coincidències aproximades es descarten;
+  dues errades només si una de les dues paraules té 7 lletres o més («fracio» ja no troba «funcio»).
+
 ## Versió 119 (14/12/2026)
 
 - **Cercador** a la capçalera de la portada (`js/nucli/cercador.js`): escrivint una o dues paraules, suggereix les fitxes de la

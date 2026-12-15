@@ -39,7 +39,7 @@ Web no oficial, sense relació amb el fabricant de la calculadora.
 - **Cercador** a la dreta de la capçalera de la portada: l'alumne escriu una o dues paraules (fracció, percentatge, arrel…) i surten les
   fitxes de la seva calculadora, de les dues etapes, amb la ruta («Batxillerat · T2 · bloc»). Perdona errades d'ortografia i de teclat
   (accents, b/v, h, c/qu, lletres dobles, una lletra de més, de menys o canviada, dues de girades: «fracio», «frcaió», «bolsano») i entén
-  alguns mots en castellà (porcentaje, raíz, media…). Amb errada, diu «Potser volies dir: …». ↓ ↑ trien, Intro obre, Esc tanca.
+  alguns mots en castellà (porcentaje, raíz, media…). Els resultats van agrupats per etapa: primer, destacada, la que l'alumne té oberta; després l'altra. Amb errada, diu «Potser volies dir: …». ↓ ↑ trien, Intro obre, Esc tanca.
 - El peu de la fitxa surt sencer 5 segons i després només hi queda l'autor; a la portada, sempre sencer a baix.
 - Els passos que ensenyen un error típic tenyeixen la pàgina de vermell («zona d'error»). Si la fitxa acaba amb un
   error, l'últim pas torna a la manera correcta.

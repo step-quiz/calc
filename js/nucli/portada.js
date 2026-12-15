@@ -88,7 +88,7 @@ function dibuixa(M, models) {
   if (versio) versio.textContent = 'Versió ' + Models.VERSIO;
 }
 
-/** El cercador de la capçalera: busca entre TOTES les fitxes de la calculadora (les dues etapes) i diu on és cada una («Batxillerat · T4 · bloc»). */
+/** El cercador de la capçalera: busca entre TOTES les fitxes de la calculadora (les dues etapes) i els agrupa per etapa (la de l'alumne, primer i destacada) i diu on és cada una («T4 · bloc»). */
 function montaCercador(M) {
   const host = document.getElementById('cercador');
   if (!host || !arrel.Cercador) return;
@@ -97,12 +97,17 @@ function montaCercador(M) {
   const numeroBloc = b => {   // «T4»: el lloc del bloc entre els grans de la seva etapa (els petits no en tenen)
     if (b.petit) return '';
     const e = etapaDeBloc(b);
-    return 'T' + (BLOCS.filter(x => !x.petit && x.etapes.includes(e)).indexOf(b) + 1) + ' · ';
+    return 'T' + (BLOCS.filter(x => !x.petit && x.etapes.includes(e)).indexOf(b) + 1);
   };
+  const actual = Models.etapaActual();
+  // Els grups de resultats: primer l'etapa que l'alumne té oberta, després les altres (en l'ordre del web)
+  const ordre = [actual, ...Models.llistaEtapes.map(e => e.id).filter(id => id !== actual)];
   Cercador.munta(host, Cercador.crea(FITXES, BLOCS), {
-    etapa: Models.etapaActual(),
+    grups: ordre.map(id => ({id, nom: Models.etapa(id).nom})),
+    actual,
+    etapaDe: etapaDeBloc,
     enllac: (f, b) => Models.adreca({model: M.id, etapa: b ? etapaDeBloc(b) : undefined, fitxa: f.id}),
-    ruta: (f, b) => (b ? Models.etapa(etapaDeBloc(b)).nom + ' · ' + numeroBloc(b) + b.titol : ''),
+    ruta: (f, b) => (b ? (b.petit ? '' : numeroBloc(b) + ' · ') + b.titol : ''),
     ajuda: 'fracció percentatge arrel mitjana'.split(' '),
   });
 }

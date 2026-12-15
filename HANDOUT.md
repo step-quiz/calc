@@ -225,6 +225,9 @@ visits — one per browser session —, bubbles up/down), `tria.js`
   calculator's «P» is the variations and that permutations are n!. CW `calcul.js` now parses `\\mathrm{P}` (nPr) and `!`. Pending (not requested yet):
   X II (SHIFT × = nPr, SHIFT ÷ = nCr, FACT = SHIFT ° ′ ″: the X II simulator would need `!`/P) and fx-82MS (`ncr`, SHIFT `ncr` = nPr, SHIFT `inv` = x!)
   versions. VERIFICAR.md row 36.
+- **v120**: search results are GROUPED BY STAGE (`Cercador.agrupa`, pure; `munta` options `grups`, `actual`, `etapaDe`): the stage open in the page first and highlighted
+  (`.cerca-grup.actual`, up to 6), the other after (`.altra`, up to 4, «+ n més»); relevance order inside a group; no more +15 % boost. Fuzzy hits are dropped when a sure
+  hit exists for the same word; distance 2 only if one of the words has ≥7 letters. Tests: `agrupa` cases in `comprova.js`. Version now 120.
 - **v119**: **search box** in the home header (`js/nucli/cercador.js`, `Cercador`; wired in `portada.js` `montaCercador`; styles `.cercador`,
   `.cerca-*` in `css/estil.css`; container `#cercador` in `index.html`). Searches ALL fitxes of the chosen calculator (both stages) and shows
   «<stage> · T<n> · <block>». Index = normalised words of title (weight 4), block title (2), `grup` (2), statement (2) and step texts (1.2,
@@ -316,7 +319,7 @@ visits — one per browser session —, bubbles up/down), `tria.js`
 ## 8. Versioning & delivery protocol
 
 - Any served `.js`/`.css` change → bump `VERSIO` (`js/nucli/models.js`), every `?v=` in `index.html`/`fitxa.html`, and
-  the «Versió N» footer of `index.html` (test enforces). Current: **119**.
+  the «Versió N» footer of `index.html` (test enforces). Current: **120**.
 - Delivery = a ZIP with the files changed since the version David already has, repo-root paths, excluding `_uploads/`:
   commit the version locally, then `git diff --name-only --diff-filter=AMR HEAD~1 HEAD | zip -@ calc-versio-NN.zip`
   (use `HEAD~2` etc. if several local commits make up one delivery). The repo usually arrives as a ZIP without `.git`:
